@@ -42,6 +42,16 @@ isomorphism); 92 of the 351 monomers do.
 | 3,000 | 6.7 ms/step | 22.4 ms/step |
 | maximum tested | 30,000 | 5,700 |
 
+## Model history
+
+Version 3.1.3 restores the MLXDM2 <M3^2> network: the v2.0 release (3.1.2) shipped a copy of the
+<M2^2> network weights in `dispersion_2x/m3/best.pt`. With the restored network, <M3^2> errors
+against DFT fall from 2-8% to 1-3% per element (300 GDB molecules). On DES370K the effect is
+negligible: the MLXDM2 dispersion error against XDM falls from 0.017 to 0.015 kcal/mol and the
+ANIPBE0-2x+MLXDM2 MAE against CCSD(T)/CBS changes from 0.670 to 0.671 kcal/mol (paired difference
++0.0006, 95% CI +0.0004 to +0.0008; largest change of any configuration 0.44 kcal/mol). The values
+in the tables above are unchanged at the reported precision.
+
 ## What the automated tests check
 
 `pytest` checks additivity of the energy terms, forces against finite differences, the dispersion

@@ -9,7 +9,7 @@ from torchanipbe0 import agent
 
 # Regression values for the released weights (float32, CPU). Update only together
 # with a deliberate change of model weights, and record the reason in the commit.
-REF = {"total": -4157.03785, "dispersion": -0.019366}   # S22 water dimer, eV
+REF = {"total": -4157.03799, "dispersion": -0.019514}   # S22 water dimer, eV (restored <M3^2> network)
 
 
 def test_composite_is_sum_of_parts(dimer, mlxdm2):
@@ -65,3 +65,12 @@ def test_cuda_matches_cpu(dimer):
     cpu = agent.evaluate(dimer, device="cpu", forces=False)["results"]["total_energy"]
     gpu = agent.evaluate(dimer, device="cuda", forces=False)["results"]["total_energy"]
     assert gpu == pytest.approx(cpu, abs=2e-3)
+
+
+def test_m3_network_is_not_a_copy_of_m2():
+    """Regression guard: v2.0 shipped the <M2^2> weights as the <M3^2> network (commit 7f42939)."""
+    import hashlib
+    from pathlib import Path
+    base = Path(torchanipbe0.__file__).parent / "resources" / "dispersion_2x"
+    digest = lambda q: hashlib.sha256((base / q / "best.pt").read_bytes()).hexdigest()
+    assert len({digest(q) for q in ("m1", "m2", "m3", "v")}) == 4

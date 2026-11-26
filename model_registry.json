@@ -28,10 +28,11 @@
     "torchanipbe0/resources/dispersion_2x/m2/best.param": "dc06db1ae676b0f536750227dc917bb358f57f69d2cc5365808a16e88d35d0ef",
     "torchanipbe0/resources/dispersion_2x/m2/best.pt": "07d0834b221842227374307454626bec52f8b7bac543a03cf4649f3adaa82afd",
     "torchanipbe0/resources/dispersion_2x/m3/best.param": "ff85fb4c04ae988aa25b071d26ae28bf102b0b8681dbe1ad74cb801bfe783c8a",
-    "torchanipbe0/resources/dispersion_2x/m3/best.pt": "07d0834b221842227374307454626bec52f8b7bac543a03cf4649f3adaa82afd",
+    "torchanipbe0/resources/dispersion_2x/m3/best.pt": "bc0c1571aea893af6b410e02cd36f8c9efc57017dcc7996a28d8ae354f11cbde",
     "torchanipbe0/resources/dispersion_2x/v/best.param": "9d5a6f69dcbb0aeecab3dc9412568f46664d7efe6b866676a0e8c47dcee14b48",
     "torchanipbe0/resources/dispersion_2x/v/best.pt": "0f84a493950eb29e454dc9faebc9b2a36e58d021e8f6aad452ac7a5d9d4ecd9e"
-   }
+   },
+   "note": "m3/best.pt restored to the genuine <M3^2> network (v2.0 shipped a copy of m2/best.pt)."
   }
  }
 }
