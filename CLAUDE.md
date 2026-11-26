@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+See AGENTS.md for invariants, units and pitfalls, and run `pytest` before and after changes.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Overview
@@ -12,9 +14,8 @@ installable package is named `torchanipbe0` (see `setup.py`), even though the re
 
 ## Commands
 
-There is no build system, linter, or test runner configured (no CI config, no pytest/setup.cfg,
-no flake8/lint config). Development is done by installing the package and running the scripts in
-`tests/` manually.
+Automated tests: `pytest` runs `tests/test_*.py` only (see pytest.ini); CI runs them on CPU
+(.github/workflows/tests.yml). The other scripts in `tests/` are manual demos.
 
 ```bash
 # Install the package locally (editable is fine too: pip install -e .)
@@ -23,8 +24,7 @@ pip install .
 # Runtime deps: torch, ase>=3.22, h5py>=3.6, requests>=2.26, lark
 ```
 
-`tests/` is a set of demo/benchmark scripts, not an automated test suite — there is no pytest
-integration and no assertions. Run them individually to sanity-check a change:
+The non-`test_*` scripts in `tests/` are demo/benchmark scripts without assertions. Run them individually if needed:
 
 ```bash
 python tests/md.py           # BFGS geometry optimization demo, expects a formic-acid-dimer-like output

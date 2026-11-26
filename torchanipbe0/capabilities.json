@@ -1,0 +1,68 @@
+{
+  "name": "torchanipbe0 (MLXDM)",
+  "description": "ANI-type machine-learned interatomic potentials trained on dispersion-free PBE0/aug-cc-pVTZ energies and forces, combined with learned (MLXDM2) or constant-coefficient (XDM-CC) exchange-hole dipole moment (XDM) dispersion corrections.",
+  "category": "dispersion-corrected machine-learned interatomic potential",
+  "reference_method": "PBE0/aug-cc-pVTZ + XDM (a1 = 0.4186, a2 = 2.6791 Angstrom)",
+  "supported_elements": ["H", "C", "N", "O", "S", "F", "Cl"],
+  "supported_systems": {
+    "charge": "neutral only (the models have no charge input; charged systems are outside the training data and are rejected by the agent API)",
+    "spin": "closed-shell singlet only",
+    "molecules_and_clusters": "supported",
+    "periodic_cells": "supported (ASE pbc=True; dispersion summed over periodic images within the cutoff)"
+  },
+  "models": {
+    "anipbe0-2x": {
+      "factory": "torchanipbe0.models.ANIPBE0_2x",
+      "contents": "electronic (dispersion-free) PBE0 energy only; 8-member committee, mean returned",
+      "use_for": "decomposition and as the short-range part of a composite model; not for systems where dispersion matters"
+    },
+    "anipbe0-2x+mlxdm2": {
+      "factory": "torchanipbe0.models.ANIPBE0_2x_MLXDM_2x",
+      "contents": "ANIPBE0-2x + MLXDM2 (environment-dependent learned XDM C6/C8/C10)",
+      "use_for": "default model for neutral H/C/N/O/S/F/Cl molecules, dimers, clusters and molecular liquids"
+    },
+    "anipbe0-2x+xdm-cc": {
+      "factory": "torchanipbe0.models.ANIPBE0_2x_XDM_2x_CC",
+      "contents": "ANIPBE0-2x + XDM with element-constant atomic quantities",
+      "use_for": "control without environment dependence; same aggregate accuracy as MLXDM2 on DES370K"
+    }
+  },
+  "outputs": {
+    "total_energy": "eV (ASE calculator) / Hartree (torch modules)",
+    "electronic_energy": "eV via torchanipbe0.agent.evaluate",
+    "dispersion_energy": "eV via torchanipbe0.agent.evaluate",
+    "forces": "eV/Angstrom, analytic (autograd)",
+    "stress": "eV/Angstrom^3, analytic, periodic cells only"
+  },
+  "interfaces": {
+    "python_ase": "atoms.calc = torchanipbe0.models.ANIPBE0_2x_MLXDM_2x().ase()",
+    "python_agent_api": "torchanipbe0.agent.evaluate(atoms, model='anipbe0-2x+mlxdm2')",
+    "cli": "torchanipbe0 evaluate --input structure.xyz --output result.json",
+    "gpu_md": "torchanipbe0.md.Langevin / VelocityVerlet (positions, forces and RNG stay on the device)"
+  },
+  "numerics": {
+    "precision": "float32",
+    "aev_cutoffs_angstrom": {"radial": 5.1, "angular": 3.5},
+    "dispersion_cutoff_angstrom": {"switch_on": 9.24, "cutoff": 14.0},
+    "dispersion_damping": "Becke-Johnson, R_vdW = a1 * R_critical + a2"
+  },
+  "hardware": {
+    "cpu": "supported",
+    "cuda": "supported; with the ASE calculator, move the model AND set calc.device (see AGENTS.md)"
+  },
+  "limitations": [
+    "Elements other than H, C, N, O, S, F, Cl are not supported.",
+    "Charged, open-shell and transition-state-like high-energy structures are outside the training data.",
+    "Accuracy is limited by the short-range electronic model, not by the dispersion term: on 252 GDB-derived complexes the learned dispersion error is at most 0.31 kcal/mol but electronic errors reach 19 kcal/mol.",
+    "Condensed-phase densities are not reliable: NPT densities of four molecular liquids err by 5-22%.",
+    "No short-range repulsive (ZBL) correction; very close non-bonded contacts are not trained.",
+    "The many-body dispersion beyond pairwise C6/C8/C10 and dispersion beyond 14 Angstrom are not included."
+  ],
+  "benchmarks": {
+    "DES370K_vs_CCSD(T)/CBS_MAE_kcal_mol": {"anipbe0-2x+mlxdm2": 0.67, "anipbe0-2x+xdm-cc": 0.67, "anipbe0-2x+d3bj": 0.64, "anipbe0-2x": 1.11, "PBE0+XDM_reference": 0.20},
+    "GDB_bimolecular_252_vs_PBE0+XDM_MAE_kcal_mol": {"anipbe0-2x+mlxdm2": 3.02},
+    "GDB_atomization_987_vs_PBE0+XDM_MAE_kcal_mol": {"anipbe0-2x+mlxdm2": 3.25}
+  },
+  "citation": "See CITATION.cff",
+  "version_key": "torchanipbe0.__version__"
+}

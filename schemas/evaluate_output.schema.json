@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "torchanipbe0.agent.evaluate output",
+  "type": "object",
+  "required": ["status", "model", "software", "device", "precision", "units", "validation"],
+  "properties": {
+    "status": {"enum": ["success", "error"]},
+    "error": {"type": "string", "description": "present when status is error"},
+    "model": {"enum": ["anipbe0-2x", "anipbe0-2x+mlxdm2", "anipbe0-2x+xdm-cc"]},
+    "software": {"type": "object", "properties": {"package": {"type": "string"}, "version": {"type": "string"}}},
+    "device": {"type": "string"},
+    "precision": {"const": "float32"},
+    "units": {"type": "object", "properties": {"energy": {"const": "eV"}, "forces": {"const": "eV/angstrom"}}},
+    "validation": {
+      "type": "object",
+      "required": ["supported", "problems", "n_atoms", "elements", "periodic"],
+      "properties": {
+        "supported": {"type": "boolean"},
+        "problems": {"type": "array", "items": {"type": "string"}},
+        "n_atoms": {"type": "integer"},
+        "elements": {"type": "array", "items": {"type": "string"}},
+        "periodic": {"type": "boolean"},
+        "min_distance_angstrom": {"type": ["number", "null"]}
+      }
+    },
+    "results": {
+      "type": "object",
+      "description": "present when status is success",
+      "required": ["total_energy", "electronic_energy", "dispersion_energy"],
+      "properties": {
+        "total_energy": {"type": "number"},
+        "electronic_energy": {"type": "number"},
+        "dispersion_energy": {"type": "number"},
+        "forces": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}}
+      }
+    }
+  }
+}

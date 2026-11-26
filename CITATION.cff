@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the MLXDM paper and the software release."
+title: "torchanipbe0 (MLXDM): ANI potentials with learned XDM dispersion"
+version: "2.0"
+doi: 10.5281/zenodo.23269917
+url: "https://github.com/RowleyGroup/MLXDM"
+license: MIT
+authors:
+  - family-names: Tu
+    given-names: Nguyen Thien Phuc
+  - family-names: Rowley
+    given-names: Christopher N.
+preferred-citation:
+  type: article
+  title: "A neural network potential with rigorous treatment of long-range dispersion"
+  authors:
+    - family-names: Tu
+      given-names: Nguyen Thien Phuc
+    - family-names: Rezajooei
+      given-names: Nazanin
+    - family-names: Johnson
+      given-names: Erin R.
+    - family-names: Rowley
+      given-names: Christopher N.
+  journal: "Digital Discovery"
+  volume: 2
+  issue: 3
+  start: 718
+  end: 727
+  year: 2023
+  doi: 10.1039/D2DD00150K

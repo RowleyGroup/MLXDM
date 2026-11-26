@@ -1,1 +1,2 @@
 recursive-include torchanipbe0/resources *
+include torchanipbe0/capabilities.json
