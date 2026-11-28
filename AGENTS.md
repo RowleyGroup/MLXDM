@@ -57,6 +57,10 @@ file is for agents that *modify* the code.
   that do not wrap will eventually lose neighbors.
 - **Unsupported elements** raise a bare `KeyError` in the models; `torchanipbe0.agent.validate`
   reports them cleanly.
+- **`torchanipbe0.md_graph` must stay synchronization-free.** Any data-dependent shape or host
+  read in the step (`nonzero`, `.item()`, boolean indexing, `x[idx]` in autograd, `Tensor.prod`,
+  `tensor.new_tensor(python_scalar)`) breaks CUDA-graph capture. After changing it, run one step
+  under `torch.cuda.set_sync_debug_mode("error")`. See `docs/gpu_md.md`.
 - **conda + MKL:** if a subprocess fails with an MKL threading-layer error, set
   `MKL_THREADING_LAYER=GNU`.
 

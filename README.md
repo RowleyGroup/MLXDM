@@ -64,12 +64,14 @@ calc = model.ase(); calc.device = torch.device("cuda")
 ```
 
 More: [`examples/`](examples/): single point, dimer interaction energy with its decomposition,
-geometry optimization, and GPU-resident Langevin MD (`torchanipbe0.md`).
+geometry optimization, and GPU-resident Langevin MD (`torchanipbe0.md`). For ANIPBE0-2x on
+clusters up to ~1000 atoms, `torchanipbe0.md_graph` (`GraphLangevin`, `GraphFIRE`) is 1.4-4x
+faster on a GPU; see [docs/gpu_md.md](docs/gpu_md.md).
 
 ## Verify the installation
 
 ```bash
-pytest          # 14 tests, ~10 s on CPU: additivity, forces vs finite differences, cutoff,
+pytest          # 18 tests, ~10 s on CPU: additivity, forces vs finite differences, cutoff,
                 # periodic consistency, regression values, CLI and JSON schema, CPU/GPU agreement
 python examples/dimer_interaction.py     # S22 water dimer: total interaction energy -4.99 kcal/mol
 ```
@@ -81,6 +83,7 @@ python examples/dimer_interaction.py     # S22 water dimer: total interaction en
 | [docs/applicability.md](docs/applicability.md) | Supported chemistry, when (not) to use, choosing a model |
 | [docs/theory.md](docs/theory.md) | Equations, cutoffs, units, network sizes |
 | [docs/validation.md](docs/validation.md) | Benchmark results (DES370K, GDB, MD, densities, timing) |
+| [docs/gpu_md.md](docs/gpu_md.md) | GPU MD and optimization routines, and which to use at which system size |
 | [skills/mlxdm2-energy/SKILL.md](skills/mlxdm2-energy/SKILL.md) | Procedure for AI agents using the method |
 | [AGENTS.md](AGENTS.md) | Invariants and pitfalls for agents modifying the code |
 | [model_registry.json](model_registry.json) | Shipped checkpoints with sha256 hashes |

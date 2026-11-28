@@ -10,6 +10,7 @@
 ## Reference
 - [docs/theory.md](docs/theory.md): equations, cutoffs, units, network sizes
 - [docs/validation.md](docs/validation.md): benchmark results and what the tests check
+- [docs/gpu_md.md](docs/gpu_md.md): GPU MD/optimization routines (md, md_graph) and system-size guidance
 - [torchanipbe0/capabilities.json](torchanipbe0/capabilities.json): machine-readable capabilities and limitations
 - [schemas/evaluate_output.schema.json](schemas/evaluate_output.schema.json): JSON output contract of `torchanipbe0 evaluate`
 - [model_registry.json](model_registry.json): shipped checkpoints with sha256 hashes
