@@ -1,0 +1,38 @@
+{
+ "description": "Checkpoints shipped with torchanipbe0. Hashes are sha256 of the files under torchanipbe0/resources.",
+ "models": {
+  "anipbe0-2x": {
+   "factory": "torchanipbe0.models.ANIPBE0_2x",
+   "reference": "PBE0/aug-cc-pVTZ, dispersion-free",
+   "committee_size": 8,
+   "files": {
+    "torchanipbe0/resources/ani-pbe0-2x_8x/aev.params": "e95263af0cfdc2163297a92131444b20f240a77826d43f7be52ec838ea6d23ba",
+    "torchanipbe0/resources/ani-pbe0-2x_8x/sae_linfit.dat": "2cf41803c8747bdfa6725f43fbd76fc0dc4efca8c4145fd98c142a35ceef5798",
+    "torchanipbe0/resources/ani-pbe0-2x_8x/train0/best.pt": "a1c5a42d1d3ee61457e61be551612b75f18a2bcd62ec1b845890a67e2e721e1f",
+    "torchanipbe0/resources/ani-pbe0-2x_8x/train1/best.pt": "bb9aadfd73a2917fd3a748f3ffaf2deb999871d881b60ccf3272215dac85460b",
+    "torchanipbe0/resources/ani-pbe0-2x_8x/train2/best.pt": "6c4c2ab8bf029302bcb2149beab985f55c978254d3d010bc2469f4f2e81b699d",
+    "torchanipbe0/resources/ani-pbe0-2x_8x/train3/best.pt": "d6e241466cb1908230a99c4781b3524459b9db4f48ddf447618e9313980b7312",
+    "torchanipbe0/resources/ani-pbe0-2x_8x/train4/best.pt": "965b6a46c4fcd6978956bfc6cfe7ee3fab977fe5efa89f49b682a48926f7f8b1",
+    "torchanipbe0/resources/ani-pbe0-2x_8x/train5/best.pt": "3d0f13fffc71bcfc1cb66ebd9ee01ec06b48cd559a2e3dda59faecbaa7f3d227",
+    "torchanipbe0/resources/ani-pbe0-2x_8x/train6/best.pt": "e5c3f79f4dac7c08ee8142099dfb1dd59c151e7b45bb8923ac53b3d1bce56dc6",
+    "torchanipbe0/resources/ani-pbe0-2x_8x/train7/best.pt": "c40398cbab7cb85feaf35433c75e34345561a98049dcc54f6a4a05c0c53b72ef",
+    "torchanipbe0/resources/ani-pbe0-2x_8x.info": "7988c4fd1497f79c7a20bb07745af39bc1d81613637d80eeb7454638c6428ee7"
+   }
+  },
+  "mlxdm2": {
+   "factory": "torchanipbe0.models.MLXDM_2x (used by ANIPBE0_2x_MLXDM_2x)",
+   "reference": "XDM atomic quantities from PBE0/aug-cc-pVTZ (postg)",
+   "files": {
+    "torchanipbe0/resources/dispersion_2x/m1/best.param": "92b119ea0ae8cdf69264fe83f492762fc93e0b84ffdfdfb2f16b93ccd93aae1c",
+    "torchanipbe0/resources/dispersion_2x/m1/best.pt": "be8f589d7f11adf786fef5d5f96896bdb3b16aca7ae4eb1c00b05171b2397c61",
+    "torchanipbe0/resources/dispersion_2x/m2/best.param": "dc06db1ae676b0f536750227dc917bb358f57f69d2cc5365808a16e88d35d0ef",
+    "torchanipbe0/resources/dispersion_2x/m2/best.pt": "07d0834b221842227374307454626bec52f8b7bac543a03cf4649f3adaa82afd",
+    "torchanipbe0/resources/dispersion_2x/m3/best.param": "ff85fb4c04ae988aa25b071d26ae28bf102b0b8681dbe1ad74cb801bfe783c8a",
+    "torchanipbe0/resources/dispersion_2x/m3/best.pt": "bc0c1571aea893af6b410e02cd36f8c9efc57017dcc7996a28d8ae354f11cbde",
+    "torchanipbe0/resources/dispersion_2x/v/best.param": "9d5a6f69dcbb0aeecab3dc9412568f46664d7efe6b866676a0e8c47dcee14b48",
+    "torchanipbe0/resources/dispersion_2x/v/best.pt": "0f84a493950eb29e454dc9faebc9b2a36e58d021e8f6aad452ac7a5d9d4ecd9e"
+   },
+   "note": "m3/best.pt restored to the genuine <M3^2> network (v2.0 shipped a copy of m2/best.pt)."
+  }
+ }
+}
