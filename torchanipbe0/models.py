@@ -591,6 +591,14 @@ def ANIPBE0_2x(periodic_table_index = None, model_index = None):
         return BuiltinEnsemble3._from_neurochem_resources(info_file, periodic_table_index)
     return BuiltinModel3._from_neurochem_resources(info_file, periodic_table_index, model_index)
 
+# XDM damping. The 2x dispersion models (MLXDM_2x, MLXDM_2x_cutoff, XDM_2x_CC and the
+# ANIPBE0_2x combinations) take damping='bj' (default; Becke-Johnson, a1 = 0.4186,
+# a2 = 2.6791 Angstrom) or damping='z' (XDM(Z), Bryenton & Johnson; the C_n damping term
+# is C_n * XDM_Z_DAMP_PBE0 / (Z_i + Z_j) in atomic units). Both are the PBE0/aug-cc-pVTZ
+# values in postg's xdm.param. The C6, C8 and C10 coefficients are the same for both.
+XDM_Z_DAMP_PBE0 = 189594.0
+
+
 def XDM_CC(device = None):
     '''
     Return XDM model with constants parameters for M1, M2, M3 and V
@@ -608,7 +616,7 @@ def XDM_CC(device = None):
                             [8.2794385587, 35.403450375, 26.774856263, 22.577665436], 
                             14.0, torch.float32, device, ['H', 'C', 'N', 'O'])
 
-def XDM_2x_CC(device = None):
+def XDM_2x_CC(device=None, damping='bj'):
     '''                                                                                                                                                                                                     
     Return XDM model with constants parameters for M1, M2, M3 and V                                                                                                                                         
     '''
@@ -623,7 +631,8 @@ def XDM_2x_CC(device = None):
     return DispersionLayer(ani_model.aev_computer, m1_net, m2_net, m3_net, v_net,
                             0.4186, 2.6791, [4.4997895, 11.87706887, 7.42316804, 5.41216434, 19.57017029, 3.75882236, 14.71136939],
                             [8.2794385587230224, 35.403450375407488, 26.774856262986901, 22.577665436425793, 75.344227406670839, 18.604506038051770, 65.219744182377752],
-                            14.0, torch.float32, device, ['H', 'C', 'N', 'O', 'S', 'F', 'Cl'])
+                            14.0, torch.float32, device, ['H', 'C', 'N', 'O', 'S', 'F', 'Cl'],
+                            damping=damping, z_damp=XDM_Z_DAMP_PBE0)
 
 def MLXDM(device=None):
     '''
@@ -642,7 +651,7 @@ def MLXDM(device=None):
                             [8.2794385587, 35.403450375, 26.774856263, 22.577665436], 
                             14.0, torch.float32, device, ['H', 'C', 'N', 'O'])
 
-def MLXDM_2x(device=None):
+def MLXDM_2x(device=None, damping='bj'):
     '''                                                                                                                                                                                                     
     Main MLXDM model                                                                                                                                                                                        
     '''
@@ -657,7 +666,8 @@ def MLXDM_2x(device=None):
     return DispersionLayer(ani_model.aev_computer, m1_net, m2_net, m3_net, v_net,
                             0.4186, 2.6791, [4.4997895, 11.87706887, 7.42316804, 5.41216434, 19.57017029, 3.75882236, 14.71136939],
                             [8.2794385587230224, 35.403450375407488, 26.774856262986901, 22.577665436425793, 75.344227406670839, 18.604506038051770, 65.219744182377752],
-                            14.0, torch.float32, device, ['H', 'C', 'N', 'O', 'S', 'F', 'Cl'])
+                            14.0, torch.float32, device, ['H', 'C', 'N', 'O', 'S', 'F', 'Cl'],
+                            damping=damping, z_damp=XDM_Z_DAMP_PBE0)
 
 def MLXDM2_cutoff(device=None):
     '''
@@ -681,7 +691,7 @@ def MLXDM2_cutoff(device=None):
                             [8.2794385587, 35.403450375, 26.774856263, 22.577665436],
                             14.0, torch.float32, device, ['H', 'C', 'N', 'O'])
 
-def MLXDM_2x_cutoff(device=None):
+def MLXDM_2x_cutoff(device=None, damping='bj'):
     '''
     Same trained model as MLXDM_2x, but for non-periodic systems (clusters)
     it prunes the pair list to distance <= cutoff before the coefficient
@@ -699,7 +709,8 @@ def MLXDM_2x_cutoff(device=None):
     return DispersionLayerCutoff(ani_model.aev_computer, m1_net, m2_net, m3_net, v_net,
                             0.4186, 2.6791, [4.4997895, 11.87706887, 7.42316804, 5.41216434, 19.57017029, 3.75882236, 14.71136939],
                             [8.2794385587230224, 35.403450375407488, 26.774856262986901, 22.577665436425793, 75.344227406670839, 18.604506038051770, 65.219744182377752],
-                            14.0, torch.float32, device, ['H', 'C', 'N', 'O', 'S', 'F', 'Cl'])
+                            14.0, torch.float32, device, ['H', 'C', 'N', 'O', 'S', 'F', 'Cl'],
+                            damping=damping, z_damp=XDM_Z_DAMP_PBE0)
 
 
 # Combine
@@ -723,23 +734,23 @@ def ANIPBE0_MLXDM2_cutoff(device=None):
     dispersion_model = MLXDM2_cutoff(device)
     return ANIDispersion(ani_model, dispersion_model)
 
-def ANIPBE0_2x_MLXDM_2x(device=None):
+def ANIPBE0_2x_MLXDM_2x(device=None, damping='bj'):
     '''                                                                                                                                                                                                     
     The model with ANIPBE0_2x and MLXDM_2x                                                                                                                                                                   
     '''
     ani_model = ANIPBE0_2x()
     ani_model = ani_model.to(device)
-    dispersion_model = MLXDM_2x(device)
+    dispersion_model = MLXDM_2x(device, damping)
     return ANIDispersion(ani_model, dispersion_model)
 
-def ANIPBE0_2x_MLXDM_2x_cutoff(device=None):
+def ANIPBE0_2x_MLXDM_2x_cutoff(device=None, damping='bj'):
     '''
     ANIPBE0_2x with MLXDM_2x_cutoff - same physics as ANIPBE0_2x_MLXDM_2x,
     but faster on large non-periodic clusters (see MLXDM2_cutoff).
     '''
     ani_model = ANIPBE0_2x()
     ani_model = ani_model.to(device)
-    dispersion_model = MLXDM_2x_cutoff(device)
+    dispersion_model = MLXDM_2x_cutoff(device, damping)
     return ANIDispersion(ani_model, dispersion_model)
 
 def ANI1x_MLXDM(device=None):
@@ -769,13 +780,13 @@ def ANIPBE0_XDM_CC(device=None):
     dispersion_model = XDM_CC(device)
     return ANIDispersion(ani_model, dispersion_model)
 
-def ANIPBE0_2x_XDM_2x_CC(device=None):
+def ANIPBE0_2x_XDM_2x_CC(device=None, damping='bj'):
     '''                                                                                                                                                                                                     
     ANIPBE02x with the constant M1, M2, M3 and V coefficients XDM                                                                                                                                             
     '''
     ani_model = ANIPBE0_2x()
     ani_model = ani_model.to(device)
-    dispersion_model = XDM_2x_CC(device)
+    dispersion_model = XDM_2x_CC(device, damping)
     return ANIDispersion(ani_model, dispersion_model)
 
 def ANI1x_XDM_CC(device=None):

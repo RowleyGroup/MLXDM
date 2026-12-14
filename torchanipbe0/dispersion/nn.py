@@ -30,8 +30,12 @@ class EnergyLayer(nn.Module):
         self.n = n
         self.cutoff = cutoff
 
-    def forward(self, distance, coef, rvdw):
-        x = -coef  / (distance**self.n + rvdw**self.n)
+    def forward(self, distance, coef, rvdw, damp=None):
+        # BJ damping: denominator R^n + Rvdw^n. Z damping passes the damping term
+        # directly (Angstrom^n) as `damp` and rvdw=None.
+        if damp is None:
+            damp = rvdw**self.n
+        x = -coef  / (distance**self.n + damp)
         if self.cutoff != None:
             x = x * cutoff_function(distance, self.cutoff)
         x = x.sum(dim = 1)
@@ -535,10 +539,26 @@ class DispersionLayer(nn.Module):
     Output: [n_batch]
     '''
     def __init__(self, aev_computer, m1_net, m2_net, m3_net, v_net, a0_vdw, a1_vdw,
-                 polar_list, volume_list, cutoff, dtype, device, species = None):
+                 polar_list, volume_list, cutoff, dtype, device, species = None,
+                 damping = 'bj', z_damp = None):
         # m1 net, m2 net, m3 net and v net should be used the CoefficientLayer to
         # ensure the flow of the code
+        #
+        # damping: 'bj' (Becke-Johnson, a0_vdw/a1_vdw) or 'z' (XDM(Z): the damping
+        # term of each C_n pair is C_n * z_damp / (Z_i + Z_j) in atomic units, as in
+        # postg; a0_vdw/a1_vdw are then unused). The C6/C8/C10 are identical.
         super().__init__()
+        if damping not in ('bj', 'z'):
+            raise ValueError(f"damping must be 'bj' or 'z', not {damping!r}")
+        if damping == 'z' and (z_damp is None or species is None):
+            raise ValueError("damping='z' needs z_damp and the species list")
+        self.damping = damping
+        self.z_damp = z_damp
+        if species is not None:
+            from ase.data import atomic_numbers as _atomic_numbers
+            # atomic number of each model species index (index -1, padding, maps to 0)
+            self.register_buffer('species_z', torch.tensor(
+                [_atomic_numbers[s] for s in species] + [0], dtype=dtype, device=device), persistent=False)
         self.cutoff = cutoff
         self.dtype = dtype
         self.device = device
@@ -576,11 +596,21 @@ class DispersionLayer(nn.Module):
         c6_pair = self.c6_layer(m1, polar, index)
         c8_pair = self.c8_layer(m1, m2, polar, index)
         c10_pair = self.c10_layer(m1, m2, m3, polar, index)
-        rvdw = self.vdw_layer(c6_pair,c8_pair,c10_pair)
-        c6_energy = self.c6_e_layer(distance, c6_pair, rvdw)
-        c8_energy = self.c8_e_layer(distance, c8_pair, rvdw)
-        c10_energy = self.c10_e_layer(distance, c10_pair, rvdw)
-        return SpeciesEnergies(species_aev[0], c6_energy + c8_energy + c10_energy)
+        energy = self.pair_energy(species_aev[0], index, distance, c6_pair, c8_pair, c10_pair)
+        return SpeciesEnergies(species_aev[0], energy)
+
+    def pair_energy(self, species, index, distance, c6_pair, c8_pair, c10_pair):
+        '''Damped C6 + C8 + C10 energy (Hartree) of the pairs in `index`.'''
+        if self.damping == 'bj':
+            rvdw = self.vdw_layer(c6_pair, c8_pair, c10_pair)
+            return (self.c6_e_layer(distance, c6_pair, rvdw) + self.c8_e_layer(distance, c8_pair, rvdw)
+                    + self.c10_e_layer(distance, c10_pair, rvdw))
+        # XDM(Z): damping term C_n * z_damp / (Z_i + Z_j) in bohr^n, converted to Angstrom^n
+        z = self.species_z[species]
+        zinvz = self.z_damp / (z[:, index[0, :]] + z[:, index[1, :]])
+        return (self.c6_e_layer(distance, c6_pair, None, c6_pair * zinvz * BOHR_TO_ANSTROM**6)
+                + self.c8_e_layer(distance, c8_pair, None, c8_pair * zinvz * BOHR_TO_ANSTROM**8)
+                + self.c10_e_layer(distance, c10_pair, None, c10_pair * zinvz * BOHR_TO_ANSTROM**10))
 
     def ase(self, species=None, **kwargs):
         if species is None:
@@ -621,11 +651,8 @@ class DispersionLayerCutoff(DispersionLayer):
         c6_pair = self.c6_layer(m1, polar, index)
         c8_pair = self.c8_layer(m1, m2, polar, index)
         c10_pair = self.c10_layer(m1, m2, m3, polar, index)
-        rvdw = self.vdw_layer(c6_pair, c8_pair, c10_pair)
-        c6_energy = self.c6_e_layer(distance, c6_pair, rvdw)
-        c8_energy = self.c8_e_layer(distance, c8_pair, rvdw)
-        c10_energy = self.c10_e_layer(distance, c10_pair, rvdw)
-        return SpeciesEnergies(species_aev[0], c6_energy + c8_energy + c10_energy)
+        energy = self.pair_energy(species_aev[0], index, distance, c6_pair, c8_pair, c10_pair)
+        return SpeciesEnergies(species_aev[0], energy)
 
     def ase(self, species=None, **kwargs):
         if species is None:

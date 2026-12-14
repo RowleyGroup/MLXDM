@@ -63,6 +63,9 @@ model = torchanipbe0.models.ANIPBE0_2x_MLXDM_2x().to("cuda")
 calc = model.ase(); calc.device = torch.device("cuda")
 ```
 
+XDM(Z) damping (one parameter, same predicted C6/C8/C10; see [docs/theory.md](docs/theory.md)):
+`torchanipbe0.models.ANIPBE0_2x_MLXDM_2x(damping="z")`. The default is Becke-Johnson (`"bj"`).
+
 More: [`examples/`](examples/): single point, dimer interaction energy with its decomposition,
 geometry optimization, and GPU-resident Langevin MD (`torchanipbe0.md`). For ANIPBE0-2x on
 clusters up to ~1000 atoms, `torchanipbe0.md_graph` (`GraphLangevin`, `GraphFIRE`) is 1.4-4x
@@ -71,7 +74,7 @@ faster on a GPU; see [docs/gpu_md.md](docs/gpu_md.md).
 ## Verify the installation
 
 ```bash
-pytest          # 18 tests, ~10 s on CPU: additivity, forces vs finite differences, cutoff,
+pytest          # 24 tests, a few minutes on CPU: additivity, forces vs finite differences, cutoff,
                 # periodic consistency, regression values, CLI and JSON schema, CPU/GPU agreement
 python examples/dimer_interaction.py     # S22 water dimer: total interaction energy -4.99 kcal/mol
 ```
