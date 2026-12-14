@@ -30,6 +30,15 @@ with the switching function (R_o = 9.24, R_c = 14 Angstrom, applied in all calcu
     S = (R_c^2 - R^2)^2 (R_c^2 + 2R^2 - 3R_o^2) / (R_c^2 - R_o^2)^3   R_o <= R <= R_c
     S = 0                                                    R > R_c
 
+XDM(Z) damping (`damping='z'` in `MLXDM_2x`, `MLXDM_2x_cutoff`, `XDM_2x_CC` and their
+`ANIPBE0_2x_*` combinations) keeps the same C6, C8, C10 and replaces R_vdW,ij^n by a term built
+from the coefficient and the atomic numbers, as in postg (`wfnmod.f90`, `edisp`):
+
+    E_disp   = - sum_{i<j} S(R_ij) sum_{n=6,8,10} C_n,ij / (R_ij^n + C_n,ij z_damp / (Z_i + Z_j))
+
+in atomic units, with the single parameter z_damp = 189594 (PBE0/aug-cc-pVTZ, postg `xdm.param`).
+The default is `damping='bj'`.
+
 All pairs, including pairs within a molecule, are summed. Periodic cells include all images within
 R_c. Moments, volumes and polarizabilities are in atomic units; the energy is converted to Hartree
 (torch) or eV (ASE).
