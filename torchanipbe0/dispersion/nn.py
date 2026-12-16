@@ -153,7 +153,7 @@ class ConstantLayer(nn.Module):
         # Automatically register to work with ase modules
         self.param = nn.parameter.Parameter(torch.tensor(param, dtype = dtype, device = device), requires_grad=False)
     def forward(self, x):
-        return self.param.repeat(x.size()[0], x.size()[1])
+        return self.param.expand(x.shape[:-1])
 
 class CoefficientLayer(nn.Module):
     class Shifter(nn.Module):
